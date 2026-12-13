@@ -12,13 +12,12 @@ export default function LoginPage() {
   const [error, setError] = useState('');
   const [isLoading, setIsLoading] = useState(false);
 
-  const handleSubmit = (e: React.FormEvent) => {
-    e.preventDefault();
+  const signIn = (name: string, pass: string) => {
     setError('');
     setIsLoading(true);
 
     setTimeout(() => {
-      const success = login(username, password);
+      const success = login(name, pass);
       if (!success) {
         setError('Username atau password salah');
       }
@@ -26,13 +25,19 @@ export default function LoginPage() {
     }, 500);
   };
 
+  const handleSubmit = (e: React.FormEvent) => {
+    e.preventDefault();
+    signIn(username, password);
+  };
+
   const demoUsers = users.filter(u => u.isActive && u.username === 'demo');
 
-  const fillDemo = (u: typeof users[0]) => {
+  // Satu klik langsung masuk. Formulirnya tetap terisi supaya pengunjung tahu akun mana yang dipakai.
+  const signInDemo = (u: typeof users[0]) => {
+    const pass = u.username === 'demo' ? 'demo' : '123456';
     setUsername(u.username);
-    // Jika username demo, passwordnya demo
-    setPassword(u.username === 'demo' ? 'demo' : '123456');
-    setError('');
+    setPassword(pass);
+    signIn(u.username, pass);
   };
 
   return (
@@ -142,7 +147,8 @@ export default function LoginPage() {
                   <button
                     key={u.id}
                     type="button"
-                    onClick={() => fillDemo(u)}
+                    onClick={() => signInDemo(u)}
+                    disabled={isLoading}
                     className="flex items-center justify-center gap-3 p-3 rounded-xl bg-emerald-500/10 border border-emerald-500/20 hover:bg-emerald-500 hover:text-white transition-all group text-emerald-700 dark:text-emerald-400 font-semibold"
                   >
                     <Zap className="w-5 h-5 group-hover:text-white" />
